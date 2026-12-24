@@ -282,6 +282,12 @@ public class Tools {
 
     public static String constructOrderByCustom(String orderBy, Boolean singleCommunity) {
 
+        // Only allow safe sort tokens (column__direction or time-<n>); anything
+        // else is rejected to prevent SQL injection in the ORDER BY clause.
+        if (orderBy == null || !orderBy.matches("[A-Za-z0-9_-]+")) {
+            orderBy = "time-" + ConstantsService.INSTANCE.getRankingConstants().getCreatedWeight().intValue();
+        }
+
         String orderByOut = (singleCommunity) ? "stickied desc, " : "";
         if (orderBy.startsWith("time-")) {
             Long timeValue = Long.valueOf(orderBy.split("-")[1]);
